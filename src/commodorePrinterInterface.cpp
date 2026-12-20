@@ -11,11 +11,13 @@ void CommodorePrinterInterface::setPrinter(uint8_t deviceID, uint8_t pinAtn, uin
 CommodorePrinterInterface::Status CommodorePrinterInterface::connect()
 {
     printer_.connect(); // TODO: handle status messages
+    return Status::Success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::disconnect()
 {
     printer_.disconnect(); // TODO: handle status messages
+    return Status::Success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printText(string text)
@@ -27,6 +29,7 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::printText(string te
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBuffer()
 {
     printer_.sendData(printBuffer_.data(), printBuffer_.size()); // TODO: handle status messages
+    return Status::Success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_t data)
@@ -34,6 +37,7 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_
     uint8_t printData[2] = { PRN_BIT_MODE, data };
     printer_.sendData(printData, 2); // TODO: handle status messages
     //TODO: finish print
+    return Status::Success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_t* data, uint32_t len)
@@ -41,6 +45,7 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_
     printer_.sendByte(PRN_BIT_MODE, false);
     printer_.sendData(data, len); // TODO: handle status messages
     //TODO: finish print
+    return Status::Success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::sendControl(uint8_t code, bool writeToBuffer)
