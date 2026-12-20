@@ -32,13 +32,30 @@
 /* --- CBM Masks --- */
 #define CBM_DEVICENUM_MASK 0x1F
 
+namespace cbm {
 
-class C64SerialConnection {
-    
+class SerialBus
+{
+public:
     using SetTrueFn = void (*)(uint8_t pin);
     using SetFalseFn = void (*)(uint8_t pin);
     using GetStateFn = bool (*)(uint8_t pin);
+    using MicrosFn = int (*)();
     using DelayMicroFn = void (*)(uint32_t microseconds);
+
+    enum class Status : uint8_t { // TODO: rename to something more suitable (how does cuda do it?)
+    None = 0,
+    Success,
+    Timeout,
+    DeviceNotPresent,
+    FrameError,
+    // DeviceNotPresent,
+    // BusBusy,
+    // AtnNotAcknowledged,
+    // FrameError,
+    // EndOfFile,        // EOI received
+    // InvalidPin,
+    };
 
 private:
 
@@ -52,38 +69,28 @@ private:
     SetTrueFn setTrue_ = nullptr;
     SetFalseFn setFalse_ = nullptr;
     GetStateFn getState_ = nullptr;
+    MicrosFn micros_ = nullptr;
     DelayMicroFn delayMicro_ = nullptr;
 
 public:
-    enum class Error : uint8_t { // TODO: rename to something more suitable (how does cuda do it?)
-        None = 0,
-        Success,
-        Timeout,
-        DeviceNotPresent,
-        FrameError,
-        // DeviceNotPresent,
-        // BusBusy,
-        // AtnNotAcknowledged,
-        // FrameError,
-        // EndOfFile,        // EOI received
-        // InvalidPin,
-    };
-
-public:
-    C64SerialConnection(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset, SetTrueFn setTrueFn, SetFalseFn setFalseFn, GetStateFn getStateFn, DelayMicroFn delayMicroFn)
-        : deviceID_(deviceID), pinAtn_(pinAtn), pinClk_(pinClk), pinData_(pinData), pinReset_(pinReset), setTrue_(setTrueFn), setFalse_(setFalseFn), getState_(getStateFn), delayMicro_(delayMicroFn)
-    {};
-    ~C64SerialConnection(){};
+    SerialBus() = default;
+    SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset, SetTrueFn setTrueFn, SetFalseFn setFalseFn, GetStateFn getStateFn, MicrosFn microsFn, DelayMicroFn delayMicroFn)
+        : deviceID_(deviceID), pinAtn_(pinAtn), pinClk_(pinClk), pinData_(pinData), pinReset_(pinReset), setTrue_(setTrueFn), setFalse_(setFalseFn), getState_(getStateFn), micros_(microsFn), delayMicro_(delayMicroFn)
+    {}; // TODO: combine input data into structs? (BusConnectionInfo & BusHardwareLogic?)
+    ~SerialBus(){};
 
     void setDeviceID(uint8_t deviceID) { deviceID_ = deviceID; };
 
-    Error sendData(uint8_t* data, uint32_t len);
-    Error sendByte(uint8_t byte, bool eoi);
+    Status sendData(const uint8_t* data, uint32_t len);
+    Status sendByte(const uint8_t byte, bool eoi);
+
+    Status connect();
+    Status disconnect();
 
 private:
-    Error waitForState(uint8_t pin, bool state, uint32_t timeout);
-
-    Error connect();
-    Error disconnect();
     void abort();
+
+    Status waitForState(uint8_t pin, bool state, uint32_t timeout);
 };
+
+}

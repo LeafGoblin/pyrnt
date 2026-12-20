@@ -1,40 +1,41 @@
-#include "c64GPIOxSerial.h"
+#include "cbmSerialBus.h"
 
+using namespace cbm;
 
-C64SerialConnection::Error C64SerialConnection::sendData(uint8_t* data, uint32_t len)
+SerialBus::Status SerialBus::sendData(const uint8_t* data, uint32_t len)
 {
-    Error success = Error::None;
+    Status success = Status::None;
     for (uint32_t i = 0; i < len-1; i++)
     {
         success = sendByte(data[i], false);
-        if (success != Error::Success) return success;
+        if (success != Status::Success) return success;
     }
     success = sendByte(data[len-1], true);
-    if (success != Error::Success) return success;
+    if (success != Status::Success) return success;
 
-    return Error::Success;
+    return Status::Success;
 }
 
-C64SerialConnection::Error C64SerialConnection::sendByte(uint8_t byte, bool eoi)
+SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 {
-    Error success = Error::None;
+    Status success = Status::None;
     // -- ready to send --
     setFalse_(pinClk_);
     // -- wait for listener to acknowledge --
     if (eoi) { // handle EOI early to avoid timing issues with the listener
         success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
-        if (success != Error::Success) return success;
+        if (success != Status::Success) return success;
 
         success = waitForState(pinData_, true, EOI_RESPONSE_TIME);
-        if (success != Error::Success) return success;
+        if (success != Status::Success) return success;
         
         success = waitForState(pinData_, false, EOI_RESPONSE_HOLD_TIME);
-        if (success != Error::Success) return success;
+        if (success != Status::Success) return success;
         setTrue_(pinClk_);
     }
     else {
-        Error success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
-        if (success != Error::Success)
+        Status success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
+        if (success != Status::Success)
         {
             abort();
             return success;
@@ -53,58 +54,58 @@ C64SerialConnection::Error C64SerialConnection::sendByte(uint8_t byte, bool eoi)
         setFalse_(pinData_);
     }
     success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
-    if (success != Error::Success) return Error::FrameError;
+    if (success != Status::Success) return Status::FrameError;
 
-    return Error::Success;
+    return Status::Success;
 }
 
 
-C64SerialConnection::Error C64SerialConnection::waitForState(uint8_t pin, bool state, uint32_t timeout)
+SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t timeout)
 {
-    uint32_t startTime = micros();
+    uint32_t startTime = micros_();
     while (getState_(pin) != state)
     {
-        if (micros() - startTime > timeout)
+        if (micros_() - startTime > timeout)
         {
             abort();
-            return Error::Timeout;
+            return Status::Timeout;
         }
     }
-    return Error::Success;
+    return Status::Success;
 }
 
 
-C64SerialConnection::Error C64SerialConnection::connect()
+SerialBus::Status SerialBus::connect()
 {
     setTrue_(pinAtn_);
     setTrue_(pinClk_);
     setFalse_(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
-    Error success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
-    if (success != Error::Success) return Error::DeviceNotPresent;
+    Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
+    if (success != Status::Success) return Status::DeviceNotPresent;
     
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     sendByte(cmd, false);
 
     setFalse_(pinAtn_);
-    return Error::Success;
+    return Status::Success;
 }
 
-C64SerialConnection::Error C64SerialConnection::disconnect()
+SerialBus::Status SerialBus::disconnect()
 {
     setTrue_(pinAtn_);
     setTrue_(pinClk_);
     setFalse_(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
-    Error success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
-    if (success != Error::Success) return Error::DeviceNotPresent;
+    Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
+    if (success != Status::Success) return Status::DeviceNotPresent;
     
     uint8_t cmd = CBM_UNLISTEN;
     sendByte(cmd, false);
 
     setFalse_(pinAtn_);
-    return Error::Success;
+    return Status::Success;
 }
 
-void C64SerialConnection::abort()
+void SerialBus::abort()
 {
     setFalse_(pinAtn_);
     setTrue_(pinClk_);
