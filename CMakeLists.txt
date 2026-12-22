@@ -26,7 +26,9 @@ file(GLOB SOURCES CONFIGURE_DEPENDS
   ${CMAKE_SOURCE_DIR}/src/*.cpp
 )
 
-add_executable(${PROJECT_NAME} ${SOURCES})
+find_package(Python COMPONENTS Interpreter Development REQUIRED)
+find_package(pybind11 CONFIG REQUIRED)
+pybind11_add_module(${PROJECT_NAME} ${SOURCES})
 target_link_libraries(${PROJECT_NAME} PRIVATE lgpio gpiod)
 
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
