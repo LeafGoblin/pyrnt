@@ -70,7 +70,7 @@ private:
 public:
     SerialBus() = default;
     SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset); // TODO: combine input data into structs? (BusConnectionInfo)
-    ~SerialBus() = default;
+    ~SerialBus();
 
     void setDeviceID(uint8_t deviceID) { deviceID_ = deviceID; };
 
