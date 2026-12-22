@@ -127,3 +127,25 @@ void SerialBus::abort()
     gpio::setFalse(pinData_);
     gpio::setFalse(pinReset_);
 }
+
+#ifdef DEBUG
+void SerialBus::runDebug(uint32_t duration)
+{
+    uint32_t endTime = gpio::micros() + duration;
+    while(gpio::micros() < endTime) {
+        gpio::setFalse(pinAtn_);
+        gpio::setFalse(pinClk_);
+        gpio::setFalse(pinData_);
+        gpio::setFalse(pinReset_);
+
+        gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
+
+        gpio::setTrue(pinAtn_);
+        gpio::setTrue(pinClk_);
+        gpio::setTrue(pinData_);
+        gpio::setTrue(pinReset_);
+
+        gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
+    }
+}
+#endif

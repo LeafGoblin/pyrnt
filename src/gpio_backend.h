@@ -12,7 +12,7 @@
  */
 
 /* --- Define for which backend to compile --- */
-#define GPIO_BACKEND_RPI
+#define GPIO_BACKEND_RPI_2
 //#define GPIO_BACKEND_ARDUINO
 //#define GPIO_BACKEND_ESP32
 

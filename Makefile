@@ -6,6 +6,15 @@ BUILD := build
 ESP32_FQBN   ?= esp32:esp32:esp32
 ARDUINO_FQBN ?= arduino:avr:uno
 PORT         ?=
+DEBUG		 ?= 0
+
+# Debug builds get their own folder, e.g. build/raspi-debug
+ifeq ($(DEBUG),1)
+  SUFFIX        := -de	bug
+  CMAKE_TYPE    := Debug
+else
+  CMAKE_TYPE    := Release
+endif
 
 # On a Pi, use its own gcc/g++. Anywhere else, cross-compile for 64-bit Pi OS.
 ifneq ($(filter aarch64 armv7l armv6l,$(shell uname -m)),)
@@ -26,7 +35,9 @@ help:
 	@echo "  raspi     Raspberry Pi (CMake + gcc/g++)"
 #	@echo "  esp32     ESP32 (arduino-cli, $(ESP32_FQBN))"
 #	@echo "  arduino   Arduino (arduino-cli, $(ARDUINO_FQBN))"
-	@echo "  clean     Delete all build output"
+	@echo "  clean     Delete all build output"	
+	@echo "Add DEBUG=1 for a debug build."
+
 
 raspi:
 	cmake -S . -B $(BUILD)/raspi $(RASPI_CROSS) \

@@ -22,6 +22,8 @@
 // #define TALK_ATTENTION_ACK_HOLD_TIME 80 // min: 80, max: -
 // #define EOI_ACKNOWLEDGE_TIME 60 // min: 60, max: -
 
+#define DEBUG_HALF_PERIOD_TIME  250     //μs
+
 /* --- CBM Serial Bus Control Codes --- */
 #define CBM_LISTEN          0x20            // + device number (0-30)
 #define CBM_UNLISTEN        0x3F
@@ -33,6 +35,7 @@
 // #define CBM_OPEN            0xF0            // + secondary address / +channel (0-15)
 /* --- CBM Masks --- */
 #define CBM_DEVICENUM_MASK 0x1F
+
 
 namespace cbm {
 
@@ -76,6 +79,10 @@ public:
 
     Status connect();
     Status disconnect();
+
+#ifdef DEBUG
+    void runDebug(uint32_t duration); // duration in μs
+#endif
 
 private:
     void abort();

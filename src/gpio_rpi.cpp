@@ -12,7 +12,7 @@
 
 #include "gpio_backend.h"
 
-#ifdef GPIO_BACKEND_RPI
+#ifdef GPIO_BACKEND_RPI_1
 
 #include <lgpio.h>
 
@@ -52,13 +52,13 @@ bool init(uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
     claimed[pinData] = true;
     claimed[pinReset] = true;
 
-    lgGpioClaimOutput(chip, 0, pinAtn, 0);              // set all pins to output level 0 for safety
+    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinAtn, 0);              // set all pins to output level 0 for safety
     lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinAtn);   /* release again */
-    lgGpioClaimOutput(chip, 0, pinClk, 0);
+    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinClk, 0);
     lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinClk);
-    lgGpioClaimOutput(chip, 0, pinData, 0);
+    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinData, 0);
     lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinData);
-    lgGpioClaimOutput(chip, 0, pinReset, 0);
+    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinReset, 0);
     lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinReset);
     return chip >= 0;
 }
@@ -78,7 +78,7 @@ void shutdown()
 }
 
 /* --- change here the code if the hardware logic is differnt */
-void setTrue(uint8_t pin)  { lgGpioClaimOutput(chip, 0, pin, 0); }
+void setTrue(uint8_t pin)  { lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pin, 0); }
 void setFalse(uint8_t pin) { lgGpioClaimInput(chip, LG_SET_PULL_NONE, pin); }
 bool getState(uint8_t pin) { return lgGpioRead(chip, pin) == 0; } // getState should always be called on a previously setFalse, so it should already be claimed as input
 

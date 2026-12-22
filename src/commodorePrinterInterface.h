@@ -32,8 +32,6 @@
 #define PRN_POS_TENS(n)  ((uint8_t)('0' + ((n) / 10) % 10))
 #define PRN_POS_ONES(n)  ((uint8_t)('0' + (n) % 10))
 
-using namespace std;
-using namespace cbm;
 namespace printer_interfaces {
 
 class CommodorePrinterInterface
@@ -58,9 +56,9 @@ public:
     };
 
 private:
-    SerialBus printer_; // TODO: implement handling of multiple printers
+    cbm::SerialBus printer_; // TODO: implement handling of multiple printers
     bool connected_ = false;
-    vector<uint8_t> printBuffer_ = {};
+    std::vector<uint8_t> printBuffer_ = {};
 
     CharSet activeCharSet_ = CharSet::ASCII;
 
@@ -76,7 +74,7 @@ public:
 
     bool isConnected() {return connected_; };
 
-    Status printText(string text); // TODO: does the printer print without a CR in the end?
+    Status printText(std::string text); // TODO: does the printer print without a CR in the end?
     Status printBuffer(); // return success, buffer empty,
     void clearBuffer() { printBuffer_.clear(); }
 
@@ -104,11 +102,14 @@ public:
     Status activateNLQ(bool writeToBuffer); // NLQ: near letter quality
     Status deactivateNLQ(bool writeToBuffer);
 
+#ifdef DEBUG
+    void runDebug(uint32_t duration) {printer_.runDebug(duration); }; // duration in μs
+#endif
 
 private:
     Status sendControl(uint8_t code, bool writeToBuffer);
     // TODO: check if quotes(") need sanitization
-    string sanitizeInput(string text); // sanitize contorl codes in input which could result in unexpected printing results
+    std::string sanitizeInput(std::string text); // sanitize contorl codes in input which could result in unexpected printing results
 };
 
 }
