@@ -1,23 +1,46 @@
 #include "commodorePrinterInterface.h"
 
-//using namespace cbm;
 using namespace printer_interfaces;
+using namespace cbm;
+using namespace std;
 
-void CommodorePrinterInterface::setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset, SerialBus::SetTrueFn setTrueFn, SerialBus::SetFalseFn setFalseFn, SerialBus::GetStateFn getStateFn, SerialBus::MicrosFn microsFn, SerialBus::DelayMicroFn delayMicroFn)
+void CommodorePrinterInterface::setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
 {
-    printer_ = SerialBus(deviceID, pinAtn, pinClk, pinData, pinReset, setTrueFn, setFalseFn, getStateFn, microsFn, delayMicroFn);
+    printer_ = SerialBus(deviceID, pinAtn, pinClk, pinData, pinReset);
 }
+
+// add error handling like this?
+// use like: Status success = fromBus(printer_.method())
+/*CommodorePrinterInterface::Status CommodorePrinterInterface::fromBus(SerialBus::Status s)
+{
+    switch (s) {
+        case SerialBus::Status::Success:          return Status::Success;
+        case SerialBus::Status::Timeout:          return Status::Timeout;
+        case SerialBus::Status::DeviceNotPresent: return Status::PrinterNotPresent;
+        case SerialBus::Status::FrameError:       return Status::FrameError;
+        case SerialBus::Status::None:             break;
+    }
+    return Status::FrameError; // "None" should never come back from the bus
+}*/
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::connect()
 {
-    printer_.connect(); // TODO: handle status messages
-    return Status::Success;
+    SerialBus::Status success = printer_.connect();
+    if (success == SerialBus::Status::Success) {
+        connected_ = true;
+        return Status::Success;
+    }
+    return Status::ConnectFailed;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::disconnect()
 {
-    printer_.disconnect(); // TODO: handle status messages
-    return Status::Success;
+    SerialBus::Status success = printer_.disconnect();
+    if (success == SerialBus::Status::Success) {
+        connected_ = false;
+        return Status::Success;
+    }
+    return Status::DisconnectFailed;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printText(string text)
@@ -74,12 +97,12 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::tabulator(uint8_t c
     }
     else if (writeToBuffer) {
         printBuffer_.push_back(PRN_POS);
-        printBuffer_.push_back(PRN_POS_ONES(column));
         printBuffer_.push_back(PRN_POS_TENS(column));
+        printBuffer_.push_back(PRN_POS_ONES(column));
         return Status::Success;
     }
     else {
-        uint8_t print_data[3] = {PRN_POS, PRN_POS_ONES(column), PRN_POS_TENS(column)};
+        uint8_t print_data[3] = {PRN_POS, PRN_POS_TENS(column), PRN_POS_ONES(column)};
         printer_.sendData(print_data, 3);
         return Status::Success;
     }
@@ -96,8 +119,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::printerColumnTabula
     else if (writeToBuffer) {
         printBuffer_.push_back(PRN_PRN_COLUMN);
         printBuffer_.push_back(PRN_POS);
-        printBuffer_.push_back(column >> 8);
-        printBuffer_.push_back(column & 0xFF);
+        printBuffer_.push_back(static_cast<uint8_t>(column >> 8));
+        printBuffer_.push_back(static_cast<uint8_t>(column & 0xFF));
         return Status::Success;
     }
     else {
@@ -113,13 +136,13 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::bitPatternRepeat(ui
         return Status::PrinterNotConnected;
     }
     else if (writeToBuffer) {
-        printBuffer_.push_back(PRN_BIT_MODE);
+        printBuffer_.push_back(PRN_BIT_MODE_REP);
         printBuffer_.push_back(reps);
         printBuffer_.push_back(data);
         return Status::Success;
     }
     else {
-        uint8_t print_data[3] = {PRN_BIT_MODE, reps, data};
+        uint8_t print_data[3] = {PRN_BIT_MODE_REP, reps, data};
         printer_.sendData(print_data, 3);
         return Status::Success;
     }

@@ -2,8 +2,19 @@
 
 using namespace cbm;
 
+SerialBus::SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
+    : deviceID_(deviceID), pinAtn_(pinAtn), pinClk_(pinClk), pinData_(pinData), pinReset_(pinReset) {
+    gpio::init(pinAtn, pinClk, pinData, pinReset);
+}
+
+SerialBus::~SerialBus() {
+    gpio::shutdown();
+}
+
 SerialBus::Status SerialBus::sendData(const uint8_t* data, uint32_t len)
 {
+    if (len == 0) return Status::EmptyData;
+
     Status success = Status::None;
     for (uint32_t i = 0; i < len-1; i++)
     {
@@ -20,7 +31,7 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 {
     Status success = Status::None;
     // -- ready to send --
-    setFalse_(pinClk_);
+    gpio::setFalse(pinClk_);
     // -- wait for listener to acknowledge --
     if (eoi) { // handle EOI early to avoid timing issues with the listener
         success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
@@ -31,7 +42,7 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
         
         success = waitForState(pinData_, false, EOI_RESPONSE_HOLD_TIME);
         if (success != Status::Success) return success;
-        setTrue_(pinClk_);
+        gpio::setTrue(pinClk_);
     }
     else {
         Status success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
@@ -41,17 +52,18 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
             return success;
         }
         // TODO: make sure pulling clk to true happens in time of 200 mus
-        setTrue_(pinClk_);
+        gpio::setTrue(pinClk_);
     }
     
     // -- send bits --
     for (uint8_t i = 0; i < 8; ++i) {
         bool bit = (byte >> i) & 0x01;
-        if (!bit) setTrue_(pinData_); // logial 0 is represented by low(==true) voltage on the data line
-        setFalse_(pinClk_);
-        delayMicro_(DATA_VALID_TIME); // timing might need to be increased
-        setTrue_(pinClk_);
-        setFalse_(pinData_);
+        if (!bit) gpio::setTrue(pinData_); // logial 0 is represented by low(==true) voltage on the data line
+        gpio::setFalse(pinClk_);
+        gpio::delayMicros(DATA_VALID_TIME); // timing might need to be increased
+        gpio::setTrue(pinClk_);
+        gpio::setFalse(pinData_);
+        gpio::delayMicros(BIT_SETUP_TALKER_TIME);
     }
     success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
     if (success != Status::Success) return Status::FrameError;
@@ -62,10 +74,10 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 
 SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t timeout)
 {
-    uint32_t startTime = micros_();
-    while (getState_(pin) != state)
+    uint32_t startTime = gpio::micros();
+    while (gpio::getState(pin) != state)
     {
-        if (micros_() - startTime > timeout)
+        if (gpio::micros() - startTime > timeout)
         {
             abort();
             return Status::Timeout;
@@ -77,38 +89,41 @@ SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t time
 
 SerialBus::Status SerialBus::connect()
 {
-    setTrue_(pinAtn_);
-    setTrue_(pinClk_);
-    setFalse_(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
+    gpio::setTrue(pinAtn_);
+    gpio::setTrue(pinClk_);
+    gpio::setFalse(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
     
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
-    sendByte(cmd, false);
+    success = sendByte(cmd, false);
+    if (success != Status::Success) return success;
 
-    setFalse_(pinAtn_);
+    gpio::setFalse(pinAtn_);
     return Status::Success;
 }
 
 SerialBus::Status SerialBus::disconnect()
 {
-    setTrue_(pinAtn_);
-    setTrue_(pinClk_);
-    setFalse_(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
+    gpio::setTrue(pinAtn_);
+    gpio::setTrue(pinClk_);
+    gpio::setFalse(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
     
     uint8_t cmd = CBM_UNLISTEN;
-    sendByte(cmd, false);
+    success = sendByte(cmd, false);
+    if (success != Status::Success) return success;
 
-    setFalse_(pinAtn_);
+    gpio::setFalse(pinClk_);
+    gpio::setFalse(pinAtn_);
     return Status::Success;
 }
 
 void SerialBus::abort()
 {
-    setFalse_(pinAtn_);
-    setTrue_(pinClk_);
-    setFalse_(pinData_);
-    setFalse_(pinReset_);
+    gpio::setFalse(pinAtn_);
+    gpio::setFalse(pinClk_);
+    gpio::setFalse(pinData_);
+    gpio::setFalse(pinReset_);
 }

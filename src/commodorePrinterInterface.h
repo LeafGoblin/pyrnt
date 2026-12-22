@@ -32,9 +32,8 @@
 #define PRN_POS_TENS(n)  ((uint8_t)('0' + ((n) / 10) % 10))
 #define PRN_POS_ONES(n)  ((uint8_t)('0' + (n) % 10))
 
-using namespace cbm;
 using namespace std;
-
+using namespace cbm;
 namespace printer_interfaces {
 
 class CommodorePrinterInterface
@@ -43,6 +42,8 @@ public:
 
     enum class Status : uint8_t { // TODO: handle errors as exceptions
         Success = 0,
+        ConnectFailed,
+        DisconnectFailed,
         PrinterNotPresent,
         PrinterNotConnected,
         ColumnOutsidePrinterPosition,
@@ -57,45 +58,48 @@ public:
     };
 
 private:
-    SerialBus printer_;
+    SerialBus printer_; // TODO: implement handling of multiple printers
     bool connected_ = false;
     vector<uint8_t> printBuffer_ = {};
 
     CharSet activeCharSet_ = CharSet::ASCII;
 
 public:
-    CommodorePrinterInterface(){};
-    ~CommodorePrinterInterface(){};
+    CommodorePrinterInterface() = default;
+    ~CommodorePrinterInterface() = default;
 
-    void setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset, SerialBus::SetTrueFn setTrueFn, SerialBus::SetFalseFn setFalseFn, SerialBus::GetStateFn getStateFn, SerialBus::MicrosFn microsFn, SerialBus::DelayMicroFn delayMicroFn);
+    void setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset);
     void setCharSet( CharSet charSet) { activeCharSet_ = charSet; };
 
     Status connect();
     Status disconnect();
 
+    bool isConnected() {return connected_; };
+
     Status printText(string text); // TODO: does the printer print without a CR in the end?
     Status printBuffer(); // return success, buffer empty,
+    void clearBuffer() { printBuffer_.clear(); }
 
     Status printBitMode(uint8_t data);
     Status printBitMode(uint8_t* data, uint32_t len);
 
     /* Single Control Commands */
-    Status lineFeed(bool writeToBuffer) { sendControl(PRN_LF, writeToBuffer); };
-    Status formfeed(bool writeToBuffer) { sendControl(PRN_FF, writeToBuffer); };
-    Status carriageReturn(bool writeToBuffer) { sendControl(PRN_CR, writeToBuffer); };
-    Status spacedTypeOn(bool writeToBuffer) {sendControl(PRN_WIDE_ON, writeToBuffer); };
-    Status spacedTypeOff(bool writeToBuffer) {sendControl(PRN_WIDE_OFF, writeToBuffer); };
+    Status lineFeed(bool writeToBuffer) { return sendControl(PRN_LF, writeToBuffer); };
+    Status formfeed(bool writeToBuffer) { return sendControl(PRN_FF, writeToBuffer); };
+    Status carriageReturn(bool writeToBuffer) { return sendControl(PRN_CR, writeToBuffer); };
+    Status spacedTypeOn(bool writeToBuffer) { return sendControl(PRN_WIDE_ON, writeToBuffer); };
+    Status spacedTypeOff(bool writeToBuffer) { return sendControl(PRN_WIDE_OFF, writeToBuffer); };
     Status tabulator(uint8_t column, bool writeToBuffer); // column equals one character (max. position 80)
-    Status textMode(bool writeToBuffer) {sendControl(PRN_TEXT_MODE, writeToBuffer); };
-    Status graphicMode(bool writeToBuffer) {sendControl(PRN_GRAPHIC_MODE, writeToBuffer); };
-    Status reversePrintOn(bool writeToBuffer) {sendControl(PRN_RVS_ON, writeToBuffer); };
-    Status reversePrintOff(bool writeToBuffer) {sendControl(PRN_RVS_OFF, writeToBuffer); };
-    Status pageLayoutOn(bool writeToBuffer) {sendControl(PRN_PAGE_LAYOUT_ON, writeToBuffer); }; // TODO: changeable via sa = 3
-    Status pageLayoutOff(bool writeToBuffer) {sendControl(PRN_PAGE_LAYOUT_OFF, writeToBuffer); };
+    Status textMode(bool writeToBuffer) { return sendControl(PRN_TEXT_MODE, writeToBuffer); };
+    Status graphicMode(bool writeToBuffer) { return sendControl(PRN_GRAPHIC_MODE, writeToBuffer); };
+    Status reversePrintOn(bool writeToBuffer) { return sendControl(PRN_RVS_ON, writeToBuffer); };
+    Status reversePrintOff(bool writeToBuffer) { return sendControl(PRN_RVS_OFF, writeToBuffer); };
+    Status pageLayoutOn(bool writeToBuffer) { return sendControl(PRN_PAGE_LAYOUT_ON, writeToBuffer); }; // TODO: changeable via sa = 3
+    Status pageLayoutOff(bool writeToBuffer) { return sendControl(PRN_PAGE_LAYOUT_OFF, writeToBuffer); };
     //Status stringTermination(bool writeToBuffer) {sendControl(ASCII_, writeToBuffer); }; // TODO: needs implementation
     //Status quoteMode(bool writeToBuffer) {sendControl(PRN_QUOTE_MODE, writeToBuffer); }; // reverse text should be handled via the corresponding commands
     Status printerColumnTabulator(uint16_t column, bool writeToBuffer); // column equals a printer column (max. position 480)
-    Status bitPatterOn(bool writeToBuffer) {sendControl(PRN_BIT_MODE, writeToBuffer); };
+    Status bitPatterOn(bool writeToBuffer) { return sendControl(PRN_BIT_MODE, writeToBuffer); };
     Status bitPatternRepeat(uint8_t reps, uint8_t data, bool writeToBuffer); // NOTE: could be used for optimized bit data transfer
     Status activateNLQ(bool writeToBuffer); // NLQ: near letter quality
     Status deactivateNLQ(bool writeToBuffer);
