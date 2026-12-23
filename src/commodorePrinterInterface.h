@@ -105,7 +105,7 @@ public:
     Status deactivateNLQ(bool writeToBuffer);
 
 #ifdef DEBUG
-    Status runDebug(uint32_t duration); // duration in μs
+    Status runDebug(uint32_t duration); // duration in ms
 #endif
 
 private:

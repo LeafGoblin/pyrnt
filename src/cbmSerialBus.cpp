@@ -2,6 +2,8 @@
 
 #ifdef DEBUG
 #include <iostream>
+#include <thread>
+#include <chrono>
 #endif
 
 using namespace cbm;
@@ -143,7 +145,8 @@ void SerialBus::runDebug(uint32_t duration)
         gpio::setFalse(pinData_);
         gpio::setFalse(pinReset_);
 
-        gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
+        std::this_thread::sleep_for(std::chrono::microseconds(DEBUG_HALF_PERIOD_TIME));
+        //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
 
         std::cout << "DEBUG: Set all signals TRUE (low)";
         gpio::setTrue(pinAtn_);
@@ -151,7 +154,8 @@ void SerialBus::runDebug(uint32_t duration)
         gpio::setTrue(pinData_);
         gpio::setTrue(pinReset_);
 
-        gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
+        std::this_thread::sleep_for(std::chrono::microseconds(DEBUG_HALF_PERIOD_TIME));
+        //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
     }
 }
 #endif
