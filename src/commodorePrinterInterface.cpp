@@ -190,3 +190,15 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::deactivateNLQ(bool 
         return Status::Success;
     }
 }
+
+#ifdef DEBUG
+CommodorePrinterInterface::Status CommodorePrinterInterface::runDebug(uint32_t duration)
+{
+    if (!printer_) {
+        return Status::PrinterNotConnected}
+    else {
+        (printer_->runDebug(duration);
+        return Status::Success;)
+    }
+}
+#endif

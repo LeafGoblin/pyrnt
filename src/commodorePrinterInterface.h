@@ -68,7 +68,7 @@ public:
     CommodorePrinterInterface() = default;
     ~CommodorePrinterInterface() = default;
 
-    void setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset);
+    void setPrinter(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset); // BCM GPIO numbers
     void setCharSet( CharSet charSet) { activeCharSet_ = charSet; };
 
     Status connect();
@@ -105,7 +105,7 @@ public:
     Status deactivateNLQ(bool writeToBuffer);
 
 #ifdef DEBUG
-    Status runDebug(uint32_t duration) {(!printer_) ? return Status::PrinterNotConnected : (printer_->runDebug(duration); return Status::Success;) }; // duration in μs
+    Status runDebug(uint32_t duration); // duration in μs
 #endif
 
 private:
