@@ -61,7 +61,7 @@ class Printer {
 public:
     Printer(uint8_t deviceId, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
     {
-        check(p_.setPrinter(deviceId, pinAtn, pinClk, pinData, pinReset));
+        p_.setPrinter(deviceId, pinAtn, pinClk, pinData, pinReset);
     }
 
     CommodorePrinterInterface& commodoreInterface() { return p_; }
@@ -93,7 +93,7 @@ PYBIND11_MODULE(pyrnt, m)
         .value("PrinterNotPresent",            Status::PrinterNotPresent)
         .value("PrinterNotConnected",          Status::PrinterNotConnected)
         .value("ColumnOutsidePrinterPosition", Status::ColumnOutsidePrinterPosition)
-        .value("PrinterNotDefined",            Status::PrinterNotDefined)
+        .value("PrinterNotDefined",            Status::PrinterNotDefined);
 
     py::enum_<CharSet>(m, "CharSet")
         .value("ASCII",    CharSet::ASCII)
