@@ -1,5 +1,9 @@
 #include "cbmSerialBus.h"
 
+#ifdef DEBUG
+#include <iostream>
+#endif
+
 using namespace cbm;
 
 SerialBus::SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
@@ -133,6 +137,7 @@ void SerialBus::runDebug(uint32_t duration)
 {
     uint32_t endTime = gpio::micros() + duration;
     while(gpio::micros() < endTime) {
+        std::cout << "DEBUG: Set all signals FALSE (high)";
         gpio::setFalse(pinAtn_);
         gpio::setFalse(pinClk_);
         gpio::setFalse(pinData_);
@@ -140,6 +145,7 @@ void SerialBus::runDebug(uint32_t duration)
 
         gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
 
+        std::cout << "DEBUG: Set all signals TRUE (low)";
         gpio::setTrue(pinAtn_);
         gpio::setTrue(pinClk_);
         gpio::setTrue(pinData_);

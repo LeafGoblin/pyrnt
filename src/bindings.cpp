@@ -155,14 +155,14 @@ PYBIND11_MODULE(pyrnt, m)
              }, py::arg("column"), py::arg("buffer") = false)
         .def("bit_pattern_repeat", [](Printer& s, uint8_t reps, uint8_t data, bool buffer) {
                  check(s.commodoreInterface().bitPatternRepeat(reps, data, buffer));
-             }, py::arg("reps"), py::arg("data"), py::arg("buffer") = false);
+             }, py::arg("reps"), py::arg("data"), py::arg("buffer") = false)
 
 #ifdef DEBUG
-    py::class_<Printer>(m, "Printer")
         .def("run_debug", [](Printer& s, uint32_t duration) {
                  s.commodoreInterface().runDebug(duration);
              }, py::arg("duration"))
 #endif
+        ;
 }
 
 #endif // GPIO_BACKEND_RPI_GPIOD || GPIO_BACKEND_RPI_LGPIO
