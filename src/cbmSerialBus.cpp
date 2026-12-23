@@ -137,24 +137,24 @@ void SerialBus::abort()
 #ifdef DEBUG
 void SerialBus::runDebug(uint32_t duration)
 {
-    uint32_t endTime = gpio::micros() + duration;
-    while(gpio::micros() < endTime) {
-        std::cout << "DEBUG: Set all signals FALSE (high)";
+    uint32_t start = gpio::micros();
+    while(gpio::micros() - start < duration) {
+        std::cout << "DEBUG: Set all signals FALSE (high)" << std::endl;;
         gpio::setFalse(pinAtn_);
         gpio::setFalse(pinClk_);
         gpio::setFalse(pinData_);
         gpio::setFalse(pinReset_);
 
-        std::this_thread::sleep_for(std::chrono::microseconds(DEBUG_HALF_PERIOD_TIME));
+        std::this_thread::sleep_for(std::chrono::milliseconds(DEBUG_HALF_PERIOD_TIME));
         //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
 
-        std::cout << "DEBUG: Set all signals TRUE (low)";
+        std::cout << "DEBUG: Set all signals TRUE (low)" << std::endl;;
         gpio::setTrue(pinAtn_);
         gpio::setTrue(pinClk_);
         gpio::setTrue(pinData_);
         gpio::setTrue(pinReset_);
 
-        std::this_thread::sleep_for(std::chrono::microseconds(DEBUG_HALF_PERIOD_TIME));
+        std::this_thread::sleep_for(std::chrono::milliseconds(DEBUG_HALF_PERIOD_TIME));
         //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
     }
 }
