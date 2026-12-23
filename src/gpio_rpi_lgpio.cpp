@@ -12,7 +12,7 @@
 
 #include "gpio_backend.h"
 
-#ifdef GPIO_BACKEND_RPI_1
+#ifdef GPIO_BACKEND_RPI_LGPIO
 
 #include <lgpio.h>
 

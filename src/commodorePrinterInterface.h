@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "cbmSerialBus.h"
 
@@ -45,6 +46,7 @@ public:
         PrinterNotPresent,
         PrinterNotConnected,
         ColumnOutsidePrinterPosition,
+        PrinterNotDefined,
     };
 
     enum class CharSet : uint8_t {
@@ -56,7 +58,7 @@ public:
     };
 
 private:
-    cbm::SerialBus printer_; // TODO: implement handling of multiple printers
+    std::optional<cbm::SerialBus> printer_; // TODO: implement handling of multiple printers
     bool connected_ = false;
     std::vector<uint8_t> printBuffer_ = {};
 
@@ -103,7 +105,7 @@ public:
     Status deactivateNLQ(bool writeToBuffer);
 
 #ifdef DEBUG
-    void runDebug(uint32_t duration) {printer_.runDebug(duration); }; // duration in μs
+    Status runDebug(uint32_t duration) {(!printer_) ? return Status::PrinterNotConnected : (printer_->runDebug(duration); return Status::Success;) }; // duration in μs
 #endif
 
 private:

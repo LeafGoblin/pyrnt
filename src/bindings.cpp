@@ -1,8 +1,8 @@
 // Python bindings for CommodorePrinterInterface (pybind11).
 //
-// Builds the Python module "printer_interface":
+// Builds the Python module "pyrnt":
 //
-//     import printer_interface as pi
+//     import pyrnt as pi
 //     p = pi.Printer(device_id=4, pin_atn=17, pin_clk=27, pin_data=22, pin_reset=23)
 //     p.connect()
 //     p.print_text(b"HELLO\r")
@@ -10,7 +10,7 @@
 // Every method that returns a non-Success Status raises pi.PrinterError.
 
 #include "gpio_backend.h"
-#ifdef GPIO_BACKEND_RPI
+#if defined(GPIO_BACKEND_RPI_LGPIO) || defined(GPIO_BACKEND_RPI_GPIOD)
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -38,6 +38,7 @@ const char* statusName(Status s)
         case Status::PrinterNotPresent:            return "PrinterNotPresent";
         case Status::PrinterNotConnected:          return "PrinterNotConnected";
         case Status::ColumnOutsidePrinterPosition: return "ColumnOutsidePrinterPosition";
+        case Status::PrinterNotDefined:            return "PrinterNotDefined";
     }
     return "Unknown";
 }
@@ -60,7 +61,7 @@ class Printer {
 public:
     Printer(uint8_t deviceId, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
     {
-        p_.setPrinter(deviceId, pinAtn, pinClk, pinData, pinReset);
+        check(p_.setPrinter(deviceId, pinAtn, pinClk, pinData, pinReset));
     }
 
     CommodorePrinterInterface& commodoreInterface() { return p_; }
@@ -69,27 +70,30 @@ private:
     CommodorePrinterInterface p_;
 };
 
-std::string asBytes(const std::vector<uint8_t>& v)
-{
-    return std::string(v.begin(), v.end());
-}
-
 } // namespace
 
 
-PYBIND11_MODULE(printer_interface, m)
+PYBIND11_MODULE(pyrnt, m)
 {
     m.doc() = "Commodore serial-bus printer interface";
+
+    // Which GPIO library this module was built with
+#ifdef GPIO_BACKEND_RPI_GPIOD
+    m.attr("backend") = "gpiod";
+#else
+    m.attr("backend") = "lgpio";
+#endif
 
     py::register_exception<PrinterError>(m, "PrinterError");
 
     py::enum_<Status>(m, "Status")
         .value("Success",                      Status::Success)
+        .value("ConnectFailed",                Status::ConnectFailed)
+        .value("DisconnectFailed",             Status::DisconnectFailed)
         .value("PrinterNotPresent",            Status::PrinterNotPresent)
         .value("PrinterNotConnected",          Status::PrinterNotConnected)
         .value("ColumnOutsidePrinterPosition", Status::ColumnOutsidePrinterPosition)
-        .value("Timeout",                      Status::Timeout)
-        .value("FrameError",                   Status::FrameError);
+        .value("PrinterNotDefined",            Status::PrinterNotDefined)
 
     py::enum_<CharSet>(m, "CharSet")
         .value("ASCII",    CharSet::ASCII)
@@ -121,7 +125,7 @@ PYBIND11_MODULE(printer_interface, m)
         .def("print_buffer", [](Printer& s) { check(s.commodoreInterface().printBuffer()); })
         .def("clear_buffer", [](Printer& s) { s.commodoreInterface().clearBuffer(); })
 
-        .def("print_bit_mode", [](Printer& s, const std::string& data) {
+        .def("print_bit_mode", [](Printer& s, std::string data) {
                  check(s.commodoreInterface().printBitMode(reinterpret_cast<uint8_t*>(data.data()),
                                              static_cast<uint32_t>(data.size())));
              }, py::arg("data"))
@@ -152,6 +156,13 @@ PYBIND11_MODULE(printer_interface, m)
         .def("bit_pattern_repeat", [](Printer& s, uint8_t reps, uint8_t data, bool buffer) {
                  check(s.commodoreInterface().bitPatternRepeat(reps, data, buffer));
              }, py::arg("reps"), py::arg("data"), py::arg("buffer") = false);
+
+#ifdef DEBUG
+    py::class_<Printer>(m, "Printer")
+        .def("run_debug", [](Printer& s, uint32_t duration) {
+                 s.commodoreInterface().runDebug(duration);
+             }, py::arg("duration"))
+#endif
 }
 
-#endif //GPIO_BACKEND_RPI
+#endif // GPIO_BACKEND_RPI_GPIOD || GPIO_BACKEND_RPI_LGPIO

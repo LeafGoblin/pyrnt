@@ -60,17 +60,21 @@ public:
 
 private:
 
-    uint8_t deviceID_;
+    uint8_t deviceID_ = -1;
 
-    uint8_t pinAtn_;
-    uint8_t pinClk_;
-    uint8_t pinData_;
-    uint8_t pinReset_;
+    uint8_t pinAtn_ = -1;
+    uint8_t pinClk_ = -1;
+    uint8_t pinData_ = -1;
+    uint8_t pinReset_ = -1;
 
 public:
-    SerialBus() = default;
-    SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset); // TODO: combine input data into structs? (BusConnectionInfo)
+	SerialBus(uint8_t deviceID, uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset);
     ~SerialBus();
+	// Not copyable: the destructor shuts the GPIO down, so destroying a copy would
+    // release the pins the original is still using.
+    SerialBus(const SerialBus&) = delete;
+    SerialBus& operator=(const SerialBus&) = delete;
+    
 
     void setDeviceID(uint8_t deviceID) { deviceID_ = deviceID; };
 

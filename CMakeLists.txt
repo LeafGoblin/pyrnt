@@ -29,9 +29,25 @@ file(GLOB SOURCES CONFIGURE_DEPENDS
 find_package(Python COMPONENTS Interpreter Development REQUIRED)
 find_package(pybind11 CONFIG REQUIRED)
 pybind11_add_module(${PROJECT_NAME} ${SOURCES})
-target_link_libraries(${PROJECT_NAME} PRIVATE lgpio gpiod)
-
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
+
+# Select the GPIO library: cmake -DGPIO_BACKEND=lgpio  or  -DGPIO_BACKEND=gpiod
+# Both gpio_rpi_*.cpp files are compiled, but the define leaves only one non-empty.
+set(GPIO_BACKEND lgpio CACHE STRING "GPIO library to use: lgpio or gpiod")
+set_property(CACHE GPIO_BACKEND PROPERTY STRINGS lgpio gpiod)
+
+if(GPIO_BACKEND STREQUAL "lgpio")
+  target_compile_definitions(${PROJECT_NAME} PRIVATE GPIO_BACKEND_RPI_LGPIO)
+  target_link_libraries(${PROJECT_NAME} PRIVATE lgpio)
+elseif(GPIO_BACKEND STREQUAL "gpiod")
+  # The code uses the v2 API, which does not exist in libgpiod 1.x
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(GPIOD REQUIRED IMPORTED_TARGET libgpiod>=2.0)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE GPIO_BACKEND_RPI_GPIOD)
+  target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::GPIOD)
+else()
+  message(FATAL_ERROR "GPIO_BACKEND must be lgpio or gpiod, not '${GPIO_BACKEND}'")
+endif()
 
 # Define DEBUG in debug builds
 target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:DEBUG>)

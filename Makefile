@@ -10,7 +10,7 @@ DEBUG		 ?= 0
 
 # Debug builds get their own folder, e.g. build/raspi-debug
 ifeq ($(DEBUG),1)
-  SUFFIX        := -de	bug
+  SUFFIX        := -debug
   CMAKE_TYPE    := Debug
 else
   CMAKE_TYPE    := Release
@@ -27,7 +27,7 @@ endif
 # Adds include/ to the header search path if the folder exists
 INCLUDES := $(if $(wildcard include),-I$(CURDIR)/include)
 
-.PHONY: help raspi esp32 arduino clean
+.PHONY: help raspi clean
 .DEFAULT_GOAL := help
 
 help:
@@ -39,12 +39,15 @@ help:
 	@echo "Add DEBUG=1 for a debug build."
 
 
-raspi:
-	cmake -S . -B $(BUILD)/raspi $(RASPI_CROSS) \
+# "make raspi-lgpio" builds build/raspi-lgpio, "make raspi-gpiod" builds build/raspi-gpiod.
+# $* is the part after "raspi-", i.e. the GPIO library.
+raspi-lgpio raspi-gpiod: raspi-%:
+	cmake -S . -B $(BUILD)/$@$(SUFFIX) $(RASPI_CROSS) \
 	  -DCMAKE_C_COMPILER=$(RASPI_PREFIX)gcc \
 	  -DCMAKE_CXX_COMPILER=$(RASPI_PREFIX)g++ \
-	  -DCMAKE_CXX_FLAGS="-DBACKEND_RASPI $(INCLUDES)"
-	cmake --build $(BUILD)/raspi
+	  -DCMAKE_BUILD_TYPE=$(CMAKE_TYPE) \
+	  -DGPIO_BACKEND=$*
+	cmake --build $(BUILD)/$@$(SUFFIX)
 
 clean:
-	rm -rf $(BUILD)
+	rm -r $(BUILD)/*
