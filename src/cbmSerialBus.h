@@ -8,13 +8,13 @@
 #define ATN_RESPONSE_TIME 1000 // min: -, max: 1000
 #define LISTENER_HOLDOFF_TIME 1000000 // min: 0, max: infinite
 // #define NON_EOI_RESPONSE_TO_RFD_TIME 40 // min: -, max: 200, typ: 40
-#define BIT_SETUP_TALKER_TIME 70 // min: 20, max: -, typ: 70
-#define DATA_VALID_TIME 60 // min: 20, max: -, typ: 20   * needs to be 60μs if C64 is listening (64's video chip may interrupt processor for 42μs)
+#define BIT_SETUP_TALKER_TIME 100 // min: 20, max: -, typ: 70
+#define DATA_VALID_TIME 150 // min: 20, max: -, typ: 20   * needs to be 60μs if C64 is listening (64's video chip may interrupt processor for 42μs)
 #define FRAME_HANDSHAKE_TIME 1000 // min: 0, max: 1000, typ: 20
 // #define FRAME_TO_RELEASE_OF_ATN_TIME 20 // min: 20, max: -
 // #define BETWEEN_BYTES_TIME 100 // min: 100, max: -
 #define EOI_RESPONSE_TIME 500 // min: 200, max: -, typ: 250
-#define EOI_RESPONSE_HOLD_TIME 100 // min: 60, max: -
+#define EOI_RESPONSE_HOLD_TIME 150 // min: 60, max: -
 // #define TALKER_RESPONSE_LIMIT_TIME 30 // min: 0, max: 60, typ: 30
 // #define BYTE_ACKNOWLEDGE_TIME 30 // min: 20, max: -, typ: 30
 // #define TALK_ATTENTION_RELEASE_TIME 30 // min: 20, max: 100, typ: 30
