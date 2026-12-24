@@ -84,8 +84,8 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
         gpio::delayMicros(BIT_SETUP_TALKER_TIME);
     }
     // TODO: make sure that this is needed
-    //success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
-    //if (success != Status::Success) return Status::FrameError;
+    success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
+    if (success != Status::Success) return Status::FrameError;
 
     return Status::Success;
 }
@@ -94,7 +94,7 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t timeout)
 {
 #ifdef DEBUG
-    std::cout << "DEBUG: Waiting for state " << state << " of pin " << pin << std::endl;
+    std::cout << "DEBUG: Waiting for state " << state << " of pin " << itoa(pin) << std::endl;
 #endif
     uint32_t startTime = gpio::micros();
     while (gpio::getState(pin) != state)
@@ -119,6 +119,26 @@ SerialBus::Status SerialBus::connect()
     
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     success = sendByte(cmd, false);
+    if (success != Status::Success) return success;
+
+    gpio::setFalse(pinAtn_);
+    return Status::Success;
+}
+
+SerialBus::Status SerialBus::connect(uint8_t sa)
+{
+    gpio::setTrue(pinAtn_);
+    gpio::setTrue(pinClk_);
+    gpio::setFalse(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
+    Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
+    if (success != Status::Success) return Status::DeviceNotPresent;
+    
+    uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
+    success = sendByte(cmd, false);
+    if (success != Status::Success) return success;
+
+    uint8_t sa_cmd = CBM_OPEN_CHANNEL | sa;
+    success = sendByte(sa_cmd, false);
     if (success != Status::Success) return success;
 
     gpio::setFalse(pinAtn_);

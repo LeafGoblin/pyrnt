@@ -29,7 +29,7 @@
 #define CBM_UNLISTEN        0x3F
 // #define CBM_TALK            0x40            // + device number (0-30)
 // #define CBM_UNTALK          0x5F
-// #define CBM_OPEN_CHANNEL    0x60            // + secondary addres
+#define CBM_OPEN_CHANNEL    0x60            // + secondary addres
 // #define CBM_DATA            CBM_OPEN_CHANNEL    // channel (0-15)
 // #define CBM_CLOSE           0xE0            // + secondary address / +channel (0-15)
 // #define CBM_OPEN            0xF0            // + secondary address / +channel (0-15)
@@ -82,6 +82,7 @@ public:
     Status sendByte(const uint8_t byte, bool eoi);
 
     Status connect();
+    Status connect(uint8_t sa); // connect with a secondary address defined
     Status disconnect();
 
 #ifdef DEBUG

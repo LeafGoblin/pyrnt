@@ -33,6 +33,17 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::connect()
     return success;
 }
 
+CommodorePrinterInterface::Status CommodorePrinterInterface::connect(uint8_t sa)
+{
+    if (!printer_) return Status::PrinterNotDefined;
+    Status success = fromBus(printer_->connect(sa));
+    if (success == Status::Success) {
+        connected_ = true;
+        return Status::Success;
+    }
+    return success;
+}
+
 CommodorePrinterInterface::Status CommodorePrinterInterface::disconnect()
 {
     if (!printer_) return Status::PrinterNotDefined;

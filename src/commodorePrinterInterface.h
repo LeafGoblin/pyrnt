@@ -77,6 +77,7 @@ public:
     void setCharSet( CharSet charSet) { activeCharSet_ = charSet; };
 
     Status connect();
+    Status connect(uint8_t sa); // connect with a secondary address defined
     Status disconnect();
 
     bool isConnected() {return connected_; };
