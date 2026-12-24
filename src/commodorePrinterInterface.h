@@ -112,7 +112,7 @@ public:
     Status deactivateNLQ(bool writeToBuffer);
 
 #ifdef DEBUG
-    Status runDebug(uint32_t duration); // duration in ms
+    Status runDebug(uint32_t duration, uint32_t halfPeriod); // duration in microsec, halfPeriod in ms
 #endif
 
 private:
