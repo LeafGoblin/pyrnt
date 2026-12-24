@@ -17,6 +17,7 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::fromBus(SerialBus::
         case SerialBus::Status::DeviceNotPresent: return Status::PrinterNotPresent;
         case SerialBus::Status::FrameError:       return Status::SerialBus_FrameError;
         case SerialBus::Status::EmptyData:         return Status::EmptyData;
+        case SerialBus::Status::AtnNotAcknowledged: return Status::SerialBus_AtnNotAcknowledged;
         case SerialBus::Status::None:             break;
     }
     return Status::MissingSerialBusStatusCodeImplemenation; // "None" should never come back from the bus

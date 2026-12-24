@@ -116,6 +116,9 @@ SerialBus::Status SerialBus::connect()
     gpio::setFalse(pinData_); // DEBUG: might need a small delay here to ensure false state of data line
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
+
+    success = waitForState(pinData_, false, ATN_RESPONSE_TIME);
+    if (success != Status::Success) return Status::AtnNotAcknowledged;
     
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     success = sendByte(cmd, false);

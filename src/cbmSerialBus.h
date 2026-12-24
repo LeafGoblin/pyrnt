@@ -52,7 +52,7 @@ public:
     EmptyData,
     // DeviceNotPresent,
     // BusBusy,
-    // AtnNotAcknowledged,
+    AtnNotAcknowledged,
     // FrameError,
     // EndOfFile,        // EOI received
     // InvalidPin,

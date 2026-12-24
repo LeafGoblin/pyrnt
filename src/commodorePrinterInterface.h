@@ -51,7 +51,8 @@ public:
         EmptyData,
         MissingSerialBusStatusCodeImplemenation,
         SerialBus_Timeout,
-        SerialBus_FrameError
+        SerialBus_FrameError,
+        SerialBus_AtnNotAcknowledged,
     };
 
     enum class CharSet : uint8_t {

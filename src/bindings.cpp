@@ -43,6 +43,7 @@ const char* statusName(Status s)
         case Status::MissingSerialBusStatusCodeImplemenation:   return "MissingSerialBusStatusCodeImplemenation";
         case Status::SerialBus_Timeout:            return "SerialBus_Timeout";
         case Status::SerialBus_FrameError:         return "SerialBus_FrameError";
+        case Status::SerialBus_AtnNotAcknowledged:  return "SerialBus_AtnNotAcknowledged";
     }
     return "Unknown";
 }
@@ -101,7 +102,8 @@ PYBIND11_MODULE(pyrnt, m)
         .value("EmptyData",                    Status::EmptyData)
         .value("MissingSerialBusStatusCodeImplemenation", Status::MissingSerialBusStatusCodeImplemenation)
         .value("SerialBus_Timeout",            Status::SerialBus_Timeout)
-        .value("SerialBus_FrameError",         Status::SerialBus_FrameError);
+        .value("SerialBus_FrameError",         Status::SerialBus_FrameError)
+        .value("SerialBus_AtnNotAcknowledged", Status::AtnNotAcknowledged);
 
     py::enum_<CharSet>(m, "CharSet")
         .value("ASCII",    CharSet::ASCII)
