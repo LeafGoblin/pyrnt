@@ -22,6 +22,10 @@
 #include <string>
 #include <time.h>
 
+#ifdef DEBUG
+#include <iostream>
+#endif
+
 namespace gpio {
 
 // libgpiod calls the two levels "active" and "inactive".
