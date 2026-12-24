@@ -119,11 +119,17 @@ void shutdown()
 /* --- change here the code if the hardware logic is different --- */
 void setTrue(uint8_t pin)
 {
+#ifdef DEBUG
+    std::cout << "DEBUG: Set pin " << static_cast<int>(pin) << " true" << std::endl;
+#endif
     if (request) gpiod_line_request_set_value(request, pin, LEVEL_LOW);
 }
 
 void setFalse(uint8_t pin)
 {
+#ifdef DEBUG
+    std::cout << "DEBUG: Set pin " << static_cast<int>(pin) << " false" << std::endl;
+#endif
     if (request) gpiod_line_request_set_value(request, pin, LEVEL_HIGH);
 }
 

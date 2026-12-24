@@ -117,8 +117,7 @@ SerialBus::Status SerialBus::connect()
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
 
-    success = waitForState(pinData_, false, ATN_RESPONSE_TIME);
-    if (success != Status::Success) return Status::AtnNotAcknowledged;
+    gpio::setFalse(pinClk_);
     
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     success = sendByte(cmd, false);
@@ -136,7 +135,6 @@ SerialBus::Status SerialBus::connect(uint8_t sa)
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
     
-    //TODO: atn acknowledge time needed
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     success = sendByte(cmd, false);
     if (success != Status::Success) return success;
@@ -157,6 +155,8 @@ SerialBus::Status SerialBus::disconnect()
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
     
+    gpio::setFalse(pinClk_);
+
     uint8_t cmd = CBM_UNLISTEN;
     success = sendByte(cmd, false);
     if (success != Status::Success) return success;
