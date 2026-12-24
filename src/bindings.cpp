@@ -124,7 +124,7 @@ PYBIND11_MODULE(pyrnt, m)
 
         /* connection */
         .def("connect",    [](Printer& s) { check(s.commodoreInterface().connect()); })
-        .def("connect",    [](Printer& s, uint_8_t sa) { check(s.commodoreInterface().connect(sa)); }, py::arg("sa"))
+        .def("connect",    [](Printer& s, uint8_t sa) { check(s.commodoreInterface().connect(sa)); }, py::arg("sa"))
         .def("disconnect", [](Printer& s) { check(s.commodoreInterface().disconnect()); })
         .def_property_readonly("connected", [](Printer& s) { return s.commodoreInterface().isConnected(); })
 

@@ -94,7 +94,7 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t timeout)
 {
 #ifdef DEBUG
-    std::cout << "DEBUG: Waiting for state " << state << " of pin " << itoa(pin) << std::endl;
+    std::cout << "DEBUG: Waiting for state " << state << " of pin " << static_cast<int>(pin) << std::endl;
 #endif
     uint32_t startTime = gpio::micros();
     while (gpio::getState(pin) != state)

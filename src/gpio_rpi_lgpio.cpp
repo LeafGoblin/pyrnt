@@ -84,13 +84,13 @@ void shutdown()
 /* --- change here the code if the hardware logic is differnt */
 void setTrue(uint8_t pin)  {
 #ifdef DEBUG
-    std::cout << "DEBUG: Set pin " << itoa(pin) << " true" << std::endl;
+    std::cout << "DEBUG: Set pin " << static_cast<int>(pin) << " true" << std::endl;
 #endif
     lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pin, 0);
 }
 void setFalse(uint8_t pin) {
 #ifdef DEBUG
-    std::cout << "DEBUG: Set pin " << itoa(pin) << " false" << std::endl;
+    std::cout << "DEBUG: Set pin " << static_cast<int>(pin) << " false" << std::endl;
 #endif
     lgGpioClaimInput(chip, LG_SET_PULL_NONE, pin);
 }
