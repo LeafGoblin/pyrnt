@@ -9,70 +9,75 @@ void CommodorePrinterInterface::setPrinter(uint8_t deviceID, uint8_t pinAtn, uin
     printer_.emplace(deviceID, pinAtn, pinClk, pinData, pinReset);
 }
 
-// add error handling like this?
-// use like: Status success = fromBus(printer_.method())
-/*CommodorePrinterInterface::Status CommodorePrinterInterface::fromBus(SerialBus::Status s)
+CommodorePrinterInterface::Status CommodorePrinterInterface::fromBus(SerialBus::Status code)
 {
-    switch (s) {
+    switch (code) {
         case SerialBus::Status::Success:          return Status::Success;
-        case SerialBus::Status::Timeout:          return Status::Timeout;
+        case SerialBus::Status::Timeout:          return Status::SerialBus_Timeout;
         case SerialBus::Status::DeviceNotPresent: return Status::PrinterNotPresent;
-        case SerialBus::Status::FrameError:       return Status::FrameError;
+        case SerialBus::Status::FrameError:       return Status::SerialBus_FrameError;
+        case SerialBus::Status::EmptyData:         return Status::EmptyData;
         case SerialBus::Status::None:             break;
     }
-    return Status::FrameError; // "None" should never come back from the bus
-}*/
+    return Status::MissingSerialBusStatusCodeImplemenation; // "None" should never come back from the bus
+}
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::connect()
 {
     if (!printer_) return Status::PrinterNotDefined;
-    SerialBus::Status success = printer_->connect();
-    if (success == SerialBus::Status::Success) {
+    Status success = fromBus(printer_->connect());
+    if (success == Status::Success) {
         connected_ = true;
         return Status::Success;
     }
-    return Status::ConnectFailed;
+    return success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::disconnect()
 {
     if (!printer_) return Status::PrinterNotDefined;
-    SerialBus::Status success = printer_->disconnect();
-    if (success == SerialBus::Status::Success) {
+    Status success = fromBus(printer_->disconnect());
+    if (success == Status::Success) {
         connected_ = false;
         return Status::Success;
     }
-    return Status::DisconnectFailed;
+    return success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printText(string text)
 {
     if (!connected_) return Status::PrinterNotConnected;
-    printer_->sendData(reinterpret_cast<const uint8_t *>(text.data()), text.size()); // TODO: handle status messages
-    return Status::Success;
+    Status success = fromBus(printer_->sendData(reinterpret_cast<const uint8_t *>(text.data()), text.size()));
+    return success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBuffer()
 {
     if (!connected_) return Status::PrinterNotConnected;
-    printer_->sendData(printBuffer_.data(), printBuffer_.size()); // TODO: handle status messages
-    return Status::Success;
+    Status success = fromBus(printer_->sendData(printBuffer_.data(), printBuffer_.size()));
+    return success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_t data)
 {
     if (!connected_) return Status::PrinterNotConnected;
     uint8_t printData[2] = { PRN_BIT_MODE, data };
-    printer_->sendData(printData, 2); // TODO: handle status messages
-    //TODO: finish print
-    return Status::Success;
+    Status success = fromBus(printer_->sendData(printData, 2));
+    //TODO: finish print (what does the printer need as signal to empty its buffer and print?)
+    return success;
 }
 
 CommodorePrinterInterface::Status CommodorePrinterInterface::printBitMode(uint8_t* data, uint32_t len)
 {
     if (!connected_) return Status::PrinterNotConnected;
-    printer_->sendByte(PRN_BIT_MODE, false);
-    printer_->sendData(data, len); // TODO: handle status messages
+    Status success = fromBus(printer_->sendByte(PRN_BIT_MODE, false));
+    if (success != Status::Success) {
+        return success;
+    }
+    success = fromBus(printer_->sendData(data, len));
+    if (success != Status::Success) {
+        return success;
+    }
     //TODO: finish print
     return Status::Success;
 }
@@ -87,8 +92,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::sendControl(uint8_t
         return Status::Success;
     }
     else {
-        printer_->sendByte(code, true);
-        return Status::Success;
+        Status success = fromBus(printer_->sendByte(code, true));
+        return success;
     }
 }
 
@@ -109,8 +114,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::tabulator(uint8_t c
     }
     else {
         uint8_t print_data[3] = {PRN_POS, PRN_POS_TENS(column), PRN_POS_ONES(column)};
-        printer_->sendData(print_data, 3);
-        return Status::Success;
+        Status success = fromBus(printer_->sendData(print_data, 3));
+        return success;
     }
 }
 
@@ -131,8 +136,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::printerColumnTabula
     }
     else {
         uint8_t print_data[4] = {PRN_PRN_COLUMN, PRN_POS, column >> 8, column & 0xFF};
-        printer_->sendData(print_data, 4);
-        return Status::Success;
+        Status success = fromBus(printer_->sendData(print_data, 4));
+        return success;
     }
 }
 
@@ -149,8 +154,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::bitPatternRepeat(ui
     }
     else {
         uint8_t print_data[3] = {PRN_BIT_MODE_REP, reps, data};
-        printer_->sendData(print_data, 3);
-        return Status::Success;
+        Status success = fromBus(printer_->sendData(print_data, 3));
+        return success;
     }
 }
 
@@ -167,8 +172,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::activateNLQ(bool wr
     }
     else {
         uint8_t print_data[3] = {PRN_ESC, 'x', 0x01};
-        printer_->sendData(print_data, 3);
-        return Status::Success;
+        Status success = fromBus(printer_->sendData(print_data, 3));
+        return success;
     }
 }
 
@@ -186,8 +191,8 @@ CommodorePrinterInterface::Status CommodorePrinterInterface::deactivateNLQ(bool 
     }
     else {
         uint8_t print_data[3] = {PRN_ESC, 'x', 0x00};
-        printer_->sendData(print_data, 3);
-        return Status::Success;
+        Status success = fromBus(printer_->sendData(print_data, 3));
+        return success;
     }
 }
 

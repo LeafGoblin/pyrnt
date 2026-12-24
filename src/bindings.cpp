@@ -39,6 +39,10 @@ const char* statusName(Status s)
         case Status::PrinterNotConnected:          return "PrinterNotConnected";
         case Status::ColumnOutsidePrinterPosition: return "ColumnOutsidePrinterPosition";
         case Status::PrinterNotDefined:            return "PrinterNotDefined";
+        case Status::EmptyData:                    return "EmptyData";
+        case Status::MissingSerialBusStatusCodeImplemenation   return "MissingSerialBusStatusCodeImplemenation";
+        case Status::SerialBus_Timeout:            return "SerialBus_Timeout";
+        case Status::SerialBus_FrameError:         return "SerialBus_FrameError";
     }
     return "Unknown";
 }
@@ -93,7 +97,11 @@ PYBIND11_MODULE(pyrnt, m)
         .value("PrinterNotPresent",            Status::PrinterNotPresent)
         .value("PrinterNotConnected",          Status::PrinterNotConnected)
         .value("ColumnOutsidePrinterPosition", Status::ColumnOutsidePrinterPosition)
-        .value("PrinterNotDefined",            Status::PrinterNotDefined);
+        .value("PrinterNotDefined",            Status::PrinterNotDefined)
+        .value("EmptyData",                    Status::EmptyData)
+        .value("MissingSerialBusStatusCodeImplemenation", Status::MissingSerialBusStatusCodeImplemenation)
+        .value("SerialBus_Timeout",            Status::SerialBus_Timeout)
+        .value("SerialBus_FrameError",         Status::SerialBus_FrameError);
 
     py::enum_<CharSet>(m, "CharSet")
         .value("ASCII",    CharSet::ASCII)

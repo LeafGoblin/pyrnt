@@ -47,6 +47,11 @@ public:
         PrinterNotConnected,
         ColumnOutsidePrinterPosition,
         PrinterNotDefined,
+
+        EmptyData,
+        MissingSerialBusStatusCodeImplemenation,
+        SerialBus_Timeout,
+        SerialBus_FrameError
     };
 
     enum class CharSet : uint8_t {
@@ -111,6 +116,7 @@ public:
 private:
     Status sendControl(uint8_t code, bool writeToBuffer);
     // TODO: check if quotes(") need sanitization
+    Status fromBus(cbm::SerialBus::Status code);
     std::string sanitizeInput(std::string text); // sanitize contorl codes in input which could result in unexpected printing results
 };
 
