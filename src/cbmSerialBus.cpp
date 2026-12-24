@@ -40,6 +40,9 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
     gpio::setFalse(pinClk_);
     // -- wait for listener to acknowledge --
     if (eoi) { // handle EOI early to avoid timing issues with the listener
+    #ifdef DEBUG
+        std::cout << "DEBUG: Start EOI" << std::endl;
+    #endif
         success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
         if (success != Status::Success) return success;
 
@@ -49,8 +52,14 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
         success = waitForState(pinData_, false, EOI_RESPONSE_HOLD_TIME);
         if (success != Status::Success) return success;
         gpio::setTrue(pinClk_);
+    #ifdef DEBUG
+        std::cout << "DEBUG: End EOI" << std::endl;
+    #endif
     }
     else {
+    #ifdef DEBUG
+        std::cout << "DEBUG: Start not-EOI" << std::endl;
+    #endif
         Status success = waitForState(pinData_, false, LISTENER_HOLDOFF_TIME);
         if (success != Status::Success)
         {
@@ -59,6 +68,9 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
         }
         // TODO: make sure pulling clk to true happens in time of 200 mus
         gpio::setTrue(pinClk_);
+    #ifdef DEBUG
+        std::cout << "DEBUG: End not-EOI" << std::endl;
+    #endif
     }
     
     // -- send bits --
@@ -71,8 +83,9 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
         gpio::setFalse(pinData_);
         gpio::delayMicros(BIT_SETUP_TALKER_TIME);
     }
-    success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
-    if (success != Status::Success) return Status::FrameError;
+    // TODO: make sure that this is needed
+    //success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
+    //if (success != Status::Success) return Status::FrameError;
 
     return Status::Success;
 }
@@ -80,6 +93,9 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 
 SerialBus::Status SerialBus::waitForState(uint8_t pin, bool state, uint32_t timeout)
 {
+#ifdef DEBUG
+    std::cout << "DEBUG: Waiting for state " << state << " of pin " << pin << std::endl;
+#endif
     uint32_t startTime = gpio::micros();
     while (gpio::getState(pin) != state)
     {
@@ -128,6 +144,9 @@ SerialBus::Status SerialBus::disconnect()
 
 void SerialBus::abort()
 {
+#ifdef DEBUG
+    std::cout << "DEBUG: abort called" << std::endl;
+#endif
     gpio::setFalse(pinAtn_);
     gpio::setFalse(pinClk_);
     gpio::setFalse(pinData_);

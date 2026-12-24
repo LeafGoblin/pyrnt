@@ -40,7 +40,7 @@ const char* statusName(Status s)
         case Status::ColumnOutsidePrinterPosition: return "ColumnOutsidePrinterPosition";
         case Status::PrinterNotDefined:            return "PrinterNotDefined";
         case Status::EmptyData:                    return "EmptyData";
-        case Status::MissingSerialBusStatusCodeImplemenation   return "MissingSerialBusStatusCodeImplemenation";
+        case Status::MissingSerialBusStatusCodeImplemenation:   return "MissingSerialBusStatusCodeImplemenation";
         case Status::SerialBus_Timeout:            return "SerialBus_Timeout";
         case Status::SerialBus_FrameError:         return "SerialBus_FrameError";
     }

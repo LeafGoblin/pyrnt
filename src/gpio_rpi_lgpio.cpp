@@ -78,8 +78,18 @@ void shutdown()
 }
 
 /* --- change here the code if the hardware logic is differnt */
-void setTrue(uint8_t pin)  { lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pin, 0); }
-void setFalse(uint8_t pin) { lgGpioClaimInput(chip, LG_SET_PULL_NONE, pin); }
+void setTrue(uint8_t pin)  {
+#ifdef DEBUG
+    std::cout << "DEBUG: Set pin " << pin << " true" << std::endl;
+#endif
+    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pin, 0);
+}
+void setFalse(uint8_t pin) {
+#ifdef DEBUG
+    std::cout << "DEBUG: Set pin " << pin << " false" << std::endl;
+#endif
+    lgGpioClaimInput(chip, LG_SET_PULL_NONE, pin);
+}
 bool getState(uint8_t pin) { return lgGpioRead(chip, pin) == 0; } // getState should always be called on a previously setFalse, so it should already be claimed as input
 
 uint32_t micros()
