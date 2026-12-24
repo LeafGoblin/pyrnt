@@ -136,6 +136,7 @@ SerialBus::Status SerialBus::connect(uint8_t sa)
     Status success = waitForState(pinData_, true, ATN_RESPONSE_TIME);
     if (success != Status::Success) return Status::DeviceNotPresent;
     
+    //TODO: atn acknowledge time needed
     uint8_t cmd = CBM_LISTEN | (deviceID_ & CBM_DEVICENUM_MASK);
     success = sendByte(cmd, false);
     if (success != Status::Success) return success;
@@ -177,7 +178,7 @@ void SerialBus::abort()
 }
 
 #ifdef DEBUG
-void SerialBus::runDebug(uint32_t duration)
+void SerialBus::runDebug(uint32_t duration, uint32_t halfPeriod)
 {
     uint32_t start = gpio::micros();
     while(gpio::micros() - start < duration) {
@@ -187,7 +188,7 @@ void SerialBus::runDebug(uint32_t duration)
         gpio::setFalse(pinData_);
         gpio::setFalse(pinReset_);
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(DEBUG_HALF_PERIOD_TIME));
+        std::this_thread::sleep_for(std::chrono::milliseconds(halfPeriod));
         //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
 
         std::cout << "DEBUG: Set all signals TRUE (low)" << std::endl;;
@@ -196,7 +197,7 @@ void SerialBus::runDebug(uint32_t duration)
         gpio::setTrue(pinData_);
         gpio::setTrue(pinReset_);
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(DEBUG_HALF_PERIOD_TIME));
+        std::this_thread::sleep_for(std::chrono::milliseconds(halfPeriod));
         //gpio::delayMicros(DEBUG_HALF_PERIOD_TIME);
     }
 }

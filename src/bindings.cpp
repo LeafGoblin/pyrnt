@@ -103,7 +103,7 @@ PYBIND11_MODULE(pyrnt, m)
         .value("MissingSerialBusStatusCodeImplemenation", Status::MissingSerialBusStatusCodeImplemenation)
         .value("SerialBus_Timeout",            Status::SerialBus_Timeout)
         .value("SerialBus_FrameError",         Status::SerialBus_FrameError)
-        .value("SerialBus_AtnNotAcknowledged", Status::AtnNotAcknowledged);
+        .value("SerialBus_AtnNotAcknowledged", Status::SerialBus_AtnNotAcknowledged);
 
     py::enum_<CharSet>(m, "CharSet")
         .value("ASCII",    CharSet::ASCII)
@@ -169,9 +169,9 @@ PYBIND11_MODULE(pyrnt, m)
              }, py::arg("reps"), py::arg("data"), py::arg("buffer") = false)
 
 #ifdef DEBUG
-        .def("run_debug", [](Printer& s, uint32_t duration) {
-                 s.commodoreInterface().runDebug(duration);
-             }, py::arg("duration"))
+        .def("run_debug", [](Printer& s, uint32_t duration, uint32_t halfPeriod) {
+                 s.commodoreInterface().runDebug(duration, halfPeriod);
+             }, py::arg("duration"), py::arg("halfPeriod"))
 #endif
         ;
 }

@@ -22,8 +22,6 @@
 // #define TALK_ATTENTION_ACK_HOLD_TIME 80 // min: 80, max: -
 // #define EOI_ACKNOWLEDGE_TIME 60 // min: 60, max: -
 
-#define DEBUG_HALF_PERIOD_TIME  500     //ms
-
 /* --- CBM Serial Bus Control Codes --- */
 #define CBM_LISTEN          0x20            // + device number (0-30)
 #define CBM_UNLISTEN        0x3F
@@ -86,7 +84,7 @@ public:
     Status disconnect();
 
 #ifdef DEBUG
-    void runDebug(uint32_t duration); // duration in ms
+    void runDebug(uint32_t duration, uint32_t halfPeriod); // duration in microsec, halfPeriod in ms
 #endif
 
 private:
