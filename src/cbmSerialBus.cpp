@@ -166,6 +166,16 @@ SerialBus::Status SerialBus::disconnect()
     return Status::Success;
 }
 
+void SerialBus::reset()
+{
+#ifdef DEBUG
+    std::cout << "DEBUG: reset called" <<  std::endl;
+#endif
+    gpio::setTrue(pinReset_);
+    gpio::delayMicros(RESET_TIME);
+    gpio::setFalse(pinReset_);
+}
+
 void SerialBus::abort()
 {
 #ifdef DEBUG
@@ -174,7 +184,7 @@ void SerialBus::abort()
     gpio::setFalse(pinAtn_);
     gpio::setFalse(pinClk_);
     gpio::setFalse(pinData_);
-    gpio::setFalse(pinReset_);
+    reset();
 }
 
 #ifdef DEBUG

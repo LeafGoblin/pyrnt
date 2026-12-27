@@ -22,6 +22,8 @@
 // #define TALK_ATTENTION_ACK_HOLD_TIME 80 // min: 80, max: -
 // #define EOI_ACKNOWLEDGE_TIME 60 // min: 60, max: -
 
+#define RESET_TIME 10000 // μs - estimated
+
 /* --- CBM Serial Bus Control Codes --- */
 #define CBM_LISTEN          0x20            // + device number (0-30)
 #define CBM_UNLISTEN        0x3F
@@ -88,6 +90,7 @@ public:
 #endif
 
 private:
+    void reset();
     void abort();
 
     Status waitForState(uint8_t pin, bool state, uint32_t timeout);
