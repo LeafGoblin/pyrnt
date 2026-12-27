@@ -56,14 +56,14 @@ bool init(uint8_t pinAtn, uint8_t pinClk, uint8_t pinData, uint8_t pinReset)
     claimed[pinData] = true;
     claimed[pinReset] = true;
 
-    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinAtn, 0);              // set all pins to output level 0 for safety
-    lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinAtn);   /* release again */
-    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinClk, 0);
-    lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinClk);
-    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinData, 0);
-    lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinData);
-    lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinReset, 0);
-    lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinReset);
+    // lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinAtn, 0);              // set all pins to output level 0 for safety
+    // lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinAtn);   /* release again */
+    // lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinClk, 0);
+    // lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinClk);
+    // lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinData, 0);
+    // lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinData);
+    // lgGpioClaimOutput(chip, LG_SET_OPEN_DRAIN, pinReset, 0);
+    // lgGpioClaimInput(chip, LG_SET_PULL_NONE, pinReset);
     return chip >= 0;
 }
 
