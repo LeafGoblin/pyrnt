@@ -33,8 +33,12 @@ SerialBus::Status SerialBus::sendData(const uint8_t* data, uint32_t len)
     return Status::Success;
 }
 
+#define NO_EOI
 SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
 {
+#ifdef NO_EOI
+    eoi = false;
+#endif
     Status success = Status::None;
     // -- ready to send --
     gpio::setFalse(pinClk_);
