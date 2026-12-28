@@ -81,13 +81,12 @@ SerialBus::Status SerialBus::sendByte(const uint8_t byte, bool eoi)
     for (uint8_t i = 0; i < 8; ++i) {
         bool bit = (byte >> i) & 0x01;
         if (!bit) gpio::setTrue(pinData_); // logial 0 is represented by low(==true) voltage on the data line
+        gpio::delayMicros(BIT_SETUP_TALKER_TIME);
         gpio::setFalse(pinClk_);
         gpio::delayMicros(DATA_VALID_TIME); // timing might need to be increased
         gpio::setTrue(pinClk_);
         gpio::setFalse(pinData_);
-        gpio::delayMicros(BIT_SETUP_TALKER_TIME);
     }
-    // TODO: make sure that this is needed
     success = waitForState(pinData_, true, FRAME_HANDSHAKE_TIME);
     if (success != Status::Success) return Status::FrameError;
 
